@@ -217,7 +217,7 @@ if __name__ == '__main__':
     # model2 = init_detector(config_file2, checkpoint_file, device='cuda:1')
     # model2.eval()
 
-    saved_crop = 1      # crop regions kept from LSM (k); the paper uses k = 1
+    saved_crop = 2      # crop regions kept from LSM (k = saved_crop; 0 disables refinement), YOLC default
 
     with open(dataset_anno) as f:
         json_info = json.load(f)

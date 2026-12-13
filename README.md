@@ -60,18 +60,18 @@ python tools/vis_YOLOv8.py --weights path/to/best.pt --source path/to/image.png
 
 ## Results
 
-All numbers below are copied from the paper ([arXiv v3](https://arxiv.org/abs/2509.17078)) and converted from fractions to percent. They have not been re-measured with the code in this repository. Per-experiment tables, including the six backbone designs, input resolution, augmentation, latency and gating ablations, are in [results/README.md](results/README.md).
+All numbers below are copied from the paper ([arXiv v3](https://arxiv.org/abs/2509.17078)) and converted from fractions to percent, except where marked †. They have not been re-measured with the code in this repository. Per-experiment tables, including the six backbone designs, input resolution, augmentation, latency and gating ablations, are in [results/README.md](results/README.md).
 
 **Modified DOTA-v2.0 · val · oriented boxes (OBB) · YOLOv8n-obb, 150 epochs** (paper Table 5)
 
 | Method | Backbone | Input | Augmentation | AP<sub>50</sub> (%) | AP<sub>50:95</sub> (%) | Recall (%) | Precision (%) |
 |:--|:--|--:|:--|--:|--:|--:|--:|
-| 1 | YOLOv8 | 640 | none | 49.1 | 30.8 | 39.0 | 68.5 |
+| 1 | YOLOv8 | 640 | none | 49.1 | 30.8 | 38.8<sup>†</sup> | 69.0<sup>†</sup> |
 | 2 | YOLOv8 | 928 | none | 59.6 | 41.1 | 50.1 | 76.3 |
 | 3 | YOLOv8 | 928 | default | 66.4 | 48.5 | 56.5 | 84.3 |
 | 4 | **MoonNet** | 928 | default | **66.7** | **48.6** | **56.6** | **84.9** |
 
-**VisDrone2019-DET · val · horizontal boxes · YOLC (k = 1) with HRNet, 50 epochs** (paper Table 7)
+**VisDrone2019-DET · val · horizontal boxes · YOLC with HRNet, 50 epochs** (paper Table 7)
 
 | Model | Gate | AP<sub>50:95</sub> (%) | AP<sub>50</sub> (%) | AP<sub>75</sub> (%) |
 |:--|:--|--:|--:|--:|
@@ -79,7 +79,7 @@ All numbers below are copied from the paper ([arXiv v3](https://arxiv.org/abs/25
 | YOLC + MoonNet | sigmoid | 31.0 | 53.0 | 31.1 |
 | YOLC + MoonNet | 1 + tanh | **32.9** | **55.0** | **33.6** |
 
-\* As reported in the YOLC paper. Both datasets are evaluated on their validation split: the modified DOTA classes cannot be scored by the official server, and the VisDrone server was unavailable. The comparison with ClusDet and DMNet is in [results/README.md](results/README.md#comparison-on-visdrone-table-7).
+† Taken from the training log of the original run; the paper prints recall 39.0 and precision 68.5 for Method 1. \* As reported in the YOLC paper. Both datasets are evaluated on their validation split: the modified DOTA classes cannot be scored by the official server, and the VisDrone server was unavailable. The evaluation settings of the YOLC rows and the comparison with ClusDet and DMNet are in [results/README.md](results/README.md#comparison-on-visdrone-table-7).
 
 ## Method
 

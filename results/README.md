@@ -2,7 +2,7 @@
 
 # Results
 
-This page collects the result tables of the paper (arXiv:2509.17078v3, accepted at IEEE ICIP 2026). AP, recall and precision are converted from the fractions printed in the paper to percent; nothing else is changed. None of these numbers has been re-measured with the code in this repository yet, and no checkpoints are published.
+This page collects the result tables of the paper (arXiv:2509.17078v3, accepted at IEEE ICIP 2026). AP, recall and precision are converted from the fractions printed in the paper to percent; the only other change is the Method 1 correction marked † below. None of these numbers has been re-measured with the code in this repository yet, and no checkpoints are published.
 
 ## Evaluation protocol
 
@@ -91,10 +91,12 @@ Modified DOTA · val · OBB · YOLOv8n scale · 150 epochs · configs in [`cfg/f
 
 | Method | Backbone | Input | Augmentation | AP<sub>50</sub> (%) | AP<sub>50:95</sub> (%) | Recall (%) | Precision (%) |
 |:--|:--|--:|:--|--:|--:|--:|--:|
-| 1 | Default | 640 | off | 49.1 | 30.8 | 39.0 | 68.5 |
+| 1 | Default | 640 | off | 49.1 | 30.8 | 38.8<sup>†</sup> | 69.0<sup>†</sup> |
 | 2 | Default | 928 | off | 59.6 | 41.1 | 50.1 | 76.3 |
 | 3 | Default | 928 | default | 66.4 | 48.5 | 56.5 | 84.3 |
 | 4 | MoonNet | 928 | default | **66.7** | **48.6** | **56.6** | **84.9** |
+
+† Recall and precision of Method 1 are taken from the training log (`results.csv`, best epoch 100: recall 0.388, precision 0.690). The paper prints 0.390 and 0.685; all other values in Tables 2–5 agree with the training logs to within rounding.
 
 Cost of the same four models (Table 6). Times are in milliseconds per image as reported by the paper; it does not state the device, precision or batch size used for this measurement.
 
@@ -115,15 +117,23 @@ VisDrone2019-DET · val · horizontal boxes. Rows other than "Ours" are taken fr
 | ClusDet | ResNeXt101 | 28.4 | 53.2 | 26.4 |
 | DMNet | ResNet101 | 28.5 | 48.1 | 29.4 |
 | DMNet | ResNeXt101 | 29.4 | 49.3 | 30.6 |
-| YOLC (k = 1) | HRNet | 30.3 | 51.6 | 30.7 |
-| YOLC (k = 1), ours | HRNet + MoonNet, sigmoid | 31.0 | 53.0 | 31.1 |
-| YOLC (k = 1), ours | HRNet + MoonNet, 1 + tanh | **32.9** | **55.0** | **33.6** |
+| YOLC | HRNet | 30.3 | 51.6 | 30.7 |
+| YOLC, ours | HRNet + MoonNet, sigmoid | 31.0 | 53.0 | 31.1 |
+| YOLC, ours | HRNet + MoonNet, 1 + tanh | **32.9** | **55.0** | **33.6** |
 
 <p align="center">
   <a href="../figures/readme/visdrone_yolc_vs_moonnet.jpg"><img src="../figures/readme/visdrone_yolc_vs_moonnet.jpg" width="820" alt="Two copies of a VisDrone street scene with predicted boxes: YOLC on the left, YOLC with the MoonNet attention arrangement on the right, and an enlarged view of the distant, crowded road area below each"></a>
   <br>
   <em>Predictions of YOLC (left) and YOLC + MoonNet (right) on VisDrone2019-DET val image <code>0000295_02400_d_0000033</code>, taken from <code>YOLC-MoonNet/pred_vis_*</code>. Boxes with score ≥ 0.30, colour-coded by class. The bottom row enlarges the outlined region. Ground truth is not shown.</em>
 </p>
+
+**Evaluation settings of the YOLC rows.** YOLC detects the whole image and then re-detects the k largest dense regions found by its local scale module (LSM); `saved_crop` in `eval_yolc.py` sets k. The paper labels all YOLC rows k = 1, but the records of the original runs show:
+
+- The sigmoid row (31.0 / 53.0 / 31.1) equals the validation score that MMDetection logged after epoch 50 of training. That validation runs the detector on the whole image only, without the crop refinement step.
+- `eval_yolc.py`, both in YOLC and in the version used here, passed `saved_crop = 2` to the inference function, so evaluations with that script kept up to two crop regions.
+- The evaluation log of the 1 + tanh row was not kept.
+
+The YOLC baseline row is quoted from the YOLC paper.
 
 ## Gating function (Table 8)
 
