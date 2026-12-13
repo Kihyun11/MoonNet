@@ -1,119 +1,168 @@
-# MoonNet
-Enhanced Detection of Tiny Objects in Aerial Images
+<h1 align="center">MoonNet</h1>
 
-## Dataset
 <p align="center">
-  <img src="figures/DOTA_modification.png" alt="dota_modification" width="350" height = "350px"/>
-  <br>
-  <em>Modified DOTAv2.0</em>
+  <strong>Enhanced Detection of Tiny Objects in Aerial Images</strong><br>
+  IEEE ICIP 2026
 </p>
 
-## Backbone Designs
 <p align="center">
-  <img src="figures/backbone_designs.png" alt="backbone_design" width="400" height = "350px"/>
-  <br>
-  <em>Six attention-augmented backbone designs</em>
+  Kihyun Kim<sup>1</sup> · Michalis Lazarou<sup>2</sup> · Tania Stathaki<sup>1</sup><br>
+  <sup>1</sup>Imperial College London &nbsp; <sup>2</sup>University of Surrey
 </p>
 
-## Mixture of Orthogonal Neural Network (MoonNet)
 <p align="center">
-  <img src="figures/MoonNet_backbone.png" alt="MoonNet" width="300" height = "350px"/>
-  <br>
-  <em>MoonNet backbone design</em>
+  <a href="https://ieeexplore.ieee.org/document/11630358"><img src="https://img.shields.io/badge/IEEE-ICIP%202026-00629B?style=flat" alt="Paper on IEEE Xplore"></a>
+  <a href="https://arxiv.org/abs/2509.17078"><img src="https://img.shields.io/badge/arXiv-2509.17078-B31B1B?style=flat" alt="Preprint on arXiv"></a>
 </p>
 
-## Dataset Preparation
+MoonNet (Mixture of Orthogonal Neural-modules Network) adds Squeeze-and-Excitation attention to the early and CBAM attention to the late strided convolutions of the YOLOv8 backbone to detect tiny objects in aerial images.
 
-### DOTA
-Download and prepare the original DOTAv2.0 dataset same as the below folder hierarchy and also create the output folder where the modified dataset will be stored.
-```
-DOTAv2.0(Original)/
-├── train/
-│ ├── images/
-│ | ├── P0000.png
-| | | ...
-│ └── labels/
-│ | ├── P0000.txt 
-| | | ...
-|
-└── val/
-│ ├── images/
-│ | ├── P0003.png
-| | | ...
-│ └── labels/
-│ | ├── P0003.txt 
-| | | ...
-```
-Then run this python code
-```python
-python dota2YOLO.py \
---dota_root /path/to/DOTA-v2.0(Original) \
---out /path/to/modified_dota_v2(Output) \
-#for HBB extraction,
---export_coco
-#for OBB extraction,
---obb
-```
-If you want to check the pixel size of each object categories after modification, you run check the average sizes by running this code
-```python
-python avg_pixel_size.py \
---root "root_to_your_file" \
-#for training set
---split train
-#for validation set
---split val
+<p align="center">
+  <a href="figures/readme/visdrone_yolc_vs_moonnet.jpg"><img src="figures/readme/visdrone_yolc_vs_moonnet.jpg" width="820" alt="Two copies of a VisDrone street scene with predicted boxes: YOLC on the left, YOLC with the MoonNet attention arrangement on the right, and an enlarged view of the distant, crowded road area below each"></a>
+  <br>
+  <em>Predictions of YOLC (left) and YOLC + MoonNet (right) on VisDrone2019-DET val image <code>0000295_02400_d_0000033</code>. Boxes with score ≥ 0.30, colour-coded by class. The bottom row enlarges the outlined region. Ground truth is not shown.</em>
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick Start</a> · <a href="#results">Results</a> · <a href="#method">Method</a> · <a href="#reproduction">Reproduction</a> · <a href="#citation">Citation</a>
+</p>
+
+## Quick Start
+
+> [!NOTE]
+> Trained checkpoints have not been released yet. Until then you can install the code, build the models, prepare the datasets and train from scratch. Commands that need a checkpoint are marked below.
+
+**1. Install.** The repository ships a modified copy of [Ultralytics](https://github.com/ultralytics/ultralytics) 8.3.162 in `ultralytics/` that contains the MoonNet attention layers. Do not `pip install ultralytics`; run every command from the repository root so that the local copy is imported.
+
+```bash
+git clone https://github.com/Kihyun11/MoonNet.git
+cd MoonNet
+python -m venv .venv
+source .venv/bin/activate
+pip install torch torchvision
+pip install -r requirements.txt
 ```
 
-### VisDrone
-Download and prepare the original VisDrone2019 dataset same as the below folder hierarchy and also create the output folder where the modified dataset will be stored.
-```
-VisDrone2019(Original)/
-├── VisDrone2019-DET-train/
-│ ├── images/
-│ | ├── 0000002_00005_d_0000014.jpg
-| | | ...
-│ └── annotations/
-│ | ├── 0000002_00005_d_0000014.txt 
-| | | ...
-|
-└── VisDrone2019-DET-val/
-│ ├── images/
-│ | ├── 0000001_02999_d_0000005.jpg
-| | | ...
-│ └── annotations/
-│ | ├── 0000001_02999_d_0000005.txt 
-| | | ...
+On Windows, activate the environment with `.venv\Scripts\Activate.ps1`. Pick the PyTorch build that matches your CUDA version at [pytorch.org](https://pytorch.org/get-started/locally/).
+
+**2. Check the installation.** This builds the MoonNet backbone (design 3) and prints its size. It does not need data or weights.
+
+```bash
+python -c "from ultralytics import YOLO; YOLO('backbones/design3.yaml', task='obb').info()"
 ```
 
-Then run this python code
-```python
-python VisDrone2YOLO_HBB.py \
---dota_root /path/to/VisDrone2019(Original) \
---out /path/to/VisDrone2YOLO(Output) \
---split train val
+**3. Run a checkpoint on one image** *(needs trained weights)*. The image with predicted boxes is written to `vis_yolov8/method/`.
+
+```bash
+python tools/vis_YOLOv8.py --weights path/to/best.pt --source path/to/image.png
 ```
 
-## Training
-To conduct a training using the modified DOTAv2.0, run this command
-```python
-yolo obb train cfg='direction/to/your/config.yaml'
+## Results
+
+All numbers below are copied from the paper ([arXiv v3](https://arxiv.org/abs/2509.17078)) and converted from fractions to percent. They have not been re-measured with the code in this repository. Per-experiment tables, including the six backbone designs, input resolution, augmentation, latency and gating ablations, are in [results/README.md](results/README.md).
+
+**Modified DOTA-v2.0 · val · oriented boxes (OBB) · YOLOv8n-obb, 150 epochs** (paper Table 5)
+
+| Method | Backbone | Input | Augmentation | AP<sub>50</sub> (%) | AP<sub>50:95</sub> (%) | Recall (%) | Precision (%) |
+|:--|:--|--:|:--|--:|--:|--:|--:|
+| 1 | YOLOv8 | 640 | none | 49.1 | 30.8 | 39.0 | 68.5 |
+| 2 | YOLOv8 | 928 | none | 59.6 | 41.1 | 50.1 | 76.3 |
+| 3 | YOLOv8 | 928 | default | 66.4 | 48.5 | 56.5 | 84.3 |
+| 4 | **MoonNet** | 928 | default | **66.7** | **48.6** | **56.6** | **84.9** |
+
+**VisDrone2019-DET · val · horizontal boxes · YOLC (k = 1) with HRNet, 50 epochs** (paper Table 7)
+
+| Model | Gate | AP<sub>50:95</sub> (%) | AP<sub>50</sub> (%) | AP<sub>75</sub> (%) |
+|:--|:--|--:|--:|--:|
+| YOLC* | – | 30.3 | 51.6 | 30.7 |
+| YOLC + MoonNet | sigmoid | 31.0 | 53.0 | 31.1 |
+| YOLC + MoonNet | 1 + tanh | **32.9** | **55.0** | **33.6** |
+
+\* As reported in the YOLC paper. Both datasets are evaluated on their validation split: the modified DOTA classes cannot be scored by the official server, and the VisDrone server was unavailable. The comparison with ClusDet and DMNet is in [results/README.md](results/README.md#comparison-on-visdrone-table-7).
+
+## Method
+
+<p align="center">
+  <a href="figures/MoonNet_backbone.png"><img src="figures/readme/MoonNet_backbone_opaque.png" width="380" alt="MoonNet backbone: five strided Conv layers, the first three followed by SE blocks and the last two by CBAM, interleaved with C2f blocks and ending in SPPF"></a>
+  <br>
+  <em>MoonNet backbone. Channel widths are multiplied by the width factor w (0.25 for YOLOv8n).</em>
+</p>
+
+- **Hybrid attention backbone.** SE and CBAM are fused into the five strided convolutions of the YOLOv8 backbone instead of being added as separate layers. Of six SE/CBAM arrangements, design 3 (SE in the first three, CBAM in the last two) scored highest on modified DOTA and became MoonNet. [Compare the six designs](backbones/README.md).
+- **Identity-safe gating.** The sigmoid gate of SE and CBAM, `y = x ⊙ σ(z)`, can be replaced by `y = x ⊙ (1 + tanh(z))`, which starts as the identity. It lowered accuracy in YOLOv8 but raised it in the HRNet backbone of YOLC.
+- **Resolution and augmentation.** A 928 × 928 input and the default Ultralytics augmentation gave the largest gains over the 640 × 640 baseline; stronger geometric or colour augmentation did not help.
+
+## Reproduction
+
+The full pipeline is: convert the raw datasets, train with a config from `cfg/`, then evaluate the resulting `best.pt`. Replace the `/data/...` paths with your own.
+
+### Dataset preparation
+
+Download [DOTA-v2.0](https://captain-whu.github.io/DOTA/) and [VisDrone2019-DET](https://github.com/VisDrone/VisDrone-Dataset) from their official pages. The converters write a YOLO dataset and its `data.yaml`; neither dataset is redistributed here.
+
+```bash
+python tools/DOTA2YOLO.py --dota_root /data/DOTA-v2.0 --out /data/moonnet/dota-obb --obb
+python tools/VisDrone2YOLO_HBB.py --root /data/VisDrone2019 --out /data/moonnet/visdrone --splits train val
 ```
 
-To conduct a training using the VisDrone2019, run this command
-```python
-yolo detect train cfg='direction/to/your/config.yaml'
+The DOTA converter keeps five classes (small vehicle, large vehicle, ship, plane, storage tank) and numbers them alphabetically. Expected folder layouts, class IDs and options are documented in the [dataset preparation guide](tools/README.md).
+
+### Training
+
+`tools/train.py` runs a config from `cfg/` with the local Ultralytics copy. `key=value` arguments override the config, as with the `yolo` command. For example, the final MoonNet model (Method 4):
+
+```bash
+python tools/train.py --cfg cfg/final_config/final_config_method4.yaml data=/data/moonnet/dota-obb/data.yaml model=backbones/design3.yaml
 ```
 
-## Evaluating
-Evaluating using modified DOTA
-```python
-tools/python eval.py
+The [config guide](cfg/README.md) maps every paper experiment to its config and model file.
+
+### Evaluation
+
+*Needs trained weights.* Pass the input size used for training (928 for Methods 2–4; the default is 640).
+
+```bash
+python tools/eval.py --weights runs/train/final_config/final_config_method4/weights/best.pt --data /data/moonnet/dota-obb/data.yaml --split val --imgsz 928
+python tools/eval_visdrone.py --weights path/to/visdrone/best.pt --data /data/moonnet/visdrone/data.yaml --split val
 ```
-Evaluating using VisDrone
-```python
-tools/python eval_visdrone.py
+
+Both scripts stop with an error if the weights are missing, are a model YAML instead of a checkpoint, or do not match the task and class list of the dataset.
+
+### YOLC + MoonNet
+
+The VisDrone results in Table 7 come from the YOLC framework with MoonNet attention added to its HRNet backbone. The required files and setup are described in [YOLC-MoonNet/README.md](YOLC-MoonNet/README.md).
+
+<details>
+<summary>Known limitations</summary>
+
+- No trained checkpoints are published yet.
+- The backbone files in `backbones/` define oriented-box (OBB) heads. The VisDrone configs in `cfg/attention_backbone/VisDrone2019/` need detection-head versions of these files, which are not in the repository yet.
+- The paper used Ultralytics 8.3.239; the copy in `ultralytics/` reports version 8.3.162.
+
+</details>
+
+## Citation
+
+If you use this code, please cite the paper ([IEEE Xplore](https://ieeexplore.ieee.org/document/11630358) · [arXiv](https://arxiv.org/abs/2509.17078)):
+
+```bibtex
+@misc{kim2026enhanceddetectiontinyobjects,
+      title={Enhanced Detection of Tiny Objects in Aerial Images},
+      author={Kihyun Kim and Michalis Lazarou and Tania Stathaki},
+      year={2026},
+      eprint={2509.17078},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2509.17078},
+}
 ```
-Visual predictions
-```python
-tools/python vis_YOLOv8.py
-```
+
+## License and Acknowledgements
+
+This repository does not include a license file yet. Until one is added, no license is granted for the MoonNet-specific code.
+
+- `ultralytics/` is a modified copy of [Ultralytics YOLO](https://github.com/ultralytics/ultralytics), which is licensed under AGPL-3.0.
+- `YOLC-MoonNet/` modifies files from [YOLC](https://github.com/dawn-ech/YOLC), which is licensed under Apache-2.0.
+- DOTA and VisDrone are subject to their own terms of use; obtain them from the official sources linked above.
+
+We thank Hyesoon Kim and Seonhwan Kim for funding and support. For questions or problems, please open a [GitHub issue](https://github.com/Kihyun11/MoonNet/issues).

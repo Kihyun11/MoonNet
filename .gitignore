@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Training, evaluation and visualisation outputs
+runs/
+vis_yolov8/
+pred_vis/
+work_dir/
+
+# Weights and local datasets
+*.pt
+*.pth

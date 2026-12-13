@@ -3,7 +3,7 @@ mode: train
 task: detect
 
 data: path/to/your/VisDrone2019/data.yaml
-model: path/to/your/design1_backbone.yaml
+model: path/to/your/design3_backbone.yaml
 pretrained: False
 
 epochs: 50

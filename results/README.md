@@ -1,0 +1,141 @@
+[Back to MoonNet](../README.md)
+
+# Results
+
+This page collects the result tables of the paper (arXiv:2509.17078v3, accepted at IEEE ICIP 2026). AP, recall and precision are converted from the fractions printed in the paper to percent; nothing else is changed. None of these numbers has been re-measured with the code in this repository yet, and no checkpoints are published.
+
+## Evaluation protocol
+
+| | Modified DOTA-v2.0 | VisDrone2019-DET |
+|:--|:--|:--|
+| Split | val (the official server cannot score the modified classes) | val (the official server was unavailable) |
+| Boxes | oriented (OBB) | horizontal |
+| Classes | 5 (see the [dataset guide](../tools/README.md#class-ids)) | 10 |
+| Metrics | AP<sub>50</sub>, AP<sub>50:95</sub>, recall, precision (Ultralytics) | AP<sub>50:95</sub>, AP<sub>50</sub>, AP<sub>75</sub> (MMDetection) for YOLC; AP<sub>50</sub>, AP<sub>50:95</sub>, recall, precision for YOLOv8 |
+
+AP<sub>50</sub> and AP<sub>75</sub> use a single IoU threshold of 0.5 and 0.75; AP<sub>50:95</sub> averages over thresholds 0.5 to 0.95. All are averaged over categories.
+
+Training hardware, as stated in the paper: YOLOv8 runs on one NVIDIA RTX 4080 SUPER (16 GB) with Ultralytics 8.3.239, Python 3.9.10 and PyTorch 2.5.1 on CUDA 12.1; YOLC runs on one NVIDIA A40 with PyTorch 2.1.0, Python 3.10 and CUDA 11.8.0 on Ubuntu 22.04.
+
+## Object size (Table 1)
+
+Average object area per class in Modified DOTA, in square pixels.
+
+| Class | Average area |
+|:--|--:|
+| Small vehicle | ≈ 1458 px² (38 × 38) |
+| Large vehicle | ≈ 12407 px² (111 × 111) |
+| Ship | ≈ 1199 px² (35 × 35) |
+| Plane | ≈ 580 px² (24 × 24) |
+| Storage tank | ≈ 2591 px² (51 × 51) |
+| **Modified DOTA, all retained objects** | **≈ 2214 px² (47 × 47)** |
+| COCO "small" threshold, for reference | 1024 px² (32 × 32) |
+
+Computed with [`tools/avg_pixel_size.py`](../tools/avg_pixel_size.py); the paper does not state the split.
+
+## Input resolution (Table 2)
+
+Modified DOTA · val · OBB · YOLOv8n-obb (pretrained) · 50 epochs · configs in [`cfg/img_res/`](../cfg/img_res/).
+
+| Input | AP<sub>50</sub> (%) | AP<sub>50:95</sub> (%) | Recall (%) | Precision (%) |
+|:--|--:|--:|--:|--:|
+| 640 × 640 | 62.1 | 43.6 | 53.9 | 79.6 |
+| 800 × 800 | 66.5 | 48.9 | 58.3 | **82.1** |
+| 928 × 928 | **69.6** | **52.5** | **61.3** | 81.9 |
+
+## Data augmentation (Table 3)
+
+Modified DOTA · val · OBB · YOLOv8n-obb (pretrained) · 640 · 50 epochs · configs in [`cfg/data_aug/`](../cfg/data_aug/).
+
+| Package | AP<sub>50</sub> (%) | AP<sub>50:95</sub> (%) | Recall (%) | Precision (%) |
+|:--|--:|--:|--:|--:|
+| Ver 1: Default | **62.1** | **43.6** | **53.9** | **79.6** |
+| Ver 2: Default + Geo | 60.4 | 41.6 | 53.0 | 76.3 |
+| Ver 3: Default + Color | 61.6 | 42.8 | 53.6 | 78.6 |
+
+## Backbone designs (Table 4)
+
+640 · 50 epochs · configs in [`cfg/attention_backbone/`](../cfg/attention_backbone/). Designs are described in [`backbones/README.md`](../backbones/README.md).
+
+**Modified DOTA · val · OBB**
+
+| Backbone | Gate | AP<sub>50</sub> (%) | AP<sub>50:95</sub> (%) | Recall (%) | Precision (%) |
+|:--|:--|--:|--:|--:|--:|
+| Default (no attention) | – | 48.6 | 29.9 | 42.7 | 69.0 |
+| Design 1 | sigmoid | 49.1 | 30.1 | 43.7 | 68.5 |
+| Design 1 | 1 + tanh | 47.1 | 28.7 | 41.7 | 70.0 |
+| Design 2 | sigmoid | 48.9 | 29.9 | 43.3 | 70.2 |
+| Design 2 | 1 + tanh | 46.7 | 27.9 | 41.5 | 70.2 |
+| **Design 3 (MoonNet)** | sigmoid | **50.3** | **31.3** | **44.4** | 69.7 |
+| Design 3 (MoonNet) | 1 + tanh | 49.0 | 30.0 | 43.0 | 70.2 |
+| Design 4 | sigmoid | 48.3 | 29.4 | 44.1 | 68.1 |
+| Design 4 | 1 + tanh | 47.3 | 28.9 | 42.7 | 68.0 |
+| Design 5 | sigmoid | 48.3 | 29.3 | 42.5 | **70.6** |
+| Design 5 | 1 + tanh | 47.2 | 28.6 | 42.4 | 68.2 |
+| Design 6 | sigmoid | 48.5 | 29.7 | 43.4 | 68.5 |
+| Design 6 | 1 + tanh | 47.1 | 28.2 | 42.2 | 67.7 |
+
+**VisDrone2019-DET · val · horizontal boxes** (top three DOTA candidates, sigmoid gates only)
+
+| Backbone | AP<sub>50</sub> (%) | AP<sub>50:95</sub> (%) | Recall (%) | Precision (%) |
+|:--|--:|--:|--:|--:|
+| Design 1 | 29.4 | 17.0 | 30.3 | **41.4** |
+| Design 2 | **29.6** | **17.2** | **30.4** | 41.2 |
+| Design 3 | 29.3 | 16.9 | 30.3 | 40.9 |
+
+Design 3 was kept as MoonNet because it scored highest on Modified DOTA, although design 2 scored highest on VisDrone.
+
+## Final models (Tables 5 and 6)
+
+Modified DOTA · val · OBB · YOLOv8n scale · 150 epochs · configs in [`cfg/final_config/`](../cfg/final_config/).
+
+| Method | Backbone | Input | Augmentation | AP<sub>50</sub> (%) | AP<sub>50:95</sub> (%) | Recall (%) | Precision (%) |
+|:--|:--|--:|:--|--:|--:|--:|--:|
+| 1 | Default | 640 | off | 49.1 | 30.8 | 39.0 | 68.5 |
+| 2 | Default | 928 | off | 59.6 | 41.1 | 50.1 | 76.3 |
+| 3 | Default | 928 | default | 66.4 | 48.5 | 56.5 | 84.3 |
+| 4 | MoonNet | 928 | default | **66.7** | **48.6** | **56.6** | **84.9** |
+
+Cost of the same four models (Table 6). Times are in milliseconds per image as reported by the paper; it does not state the device, precision or batch size used for this measurement.
+
+| Method | GFLOPs | Preprocess | Inference | Postprocess | End-to-end |
+|:--|--:|--:|--:|--:|--:|
+| Method 1 | 8.3 | 0.1 | 1.9 | 2.3 | 4.3 |
+| Method 2 | 8.3 | 0.2 | 2.2 | 2.6 | 5.0 |
+| Method 3 | 8.3 | 0.2 | 2.2 | 2.7 | 5.1 |
+| Method 4 | 8.4 | 0.2 | 2.6 | 2.4 | 5.2 |
+
+## Comparison on VisDrone (Table 7)
+
+VisDrone2019-DET · val · horizontal boxes. Rows other than "Ours" are taken from the cited publications.
+
+| Method | Backbone | AP<sub>50:95</sub> (%) | AP<sub>50</sub> (%) | AP<sub>75</sub> (%) |
+|:--|:--|--:|--:|--:|
+| ClusDet | ResNet101 | 26.7 | 50.4 | 25.2 |
+| ClusDet | ResNeXt101 | 28.4 | 53.2 | 26.4 |
+| DMNet | ResNet101 | 28.5 | 48.1 | 29.4 |
+| DMNet | ResNeXt101 | 29.4 | 49.3 | 30.6 |
+| YOLC (k = 1) | HRNet | 30.3 | 51.6 | 30.7 |
+| YOLC (k = 1), ours | HRNet + MoonNet, sigmoid | 31.0 | 53.0 | 31.1 |
+| YOLC (k = 1), ours | HRNet + MoonNet, 1 + tanh | **32.9** | **55.0** | **33.6** |
+
+## Gating function (Table 8)
+
+| Framework | Gate | AP<sub>50</sub> (%) | AP<sub>50:95</sub> (%) |
+|:--|:--|--:|--:|
+| YOLOv8 + MoonNet, Modified DOTA | sigmoid | **50.3** | **31.3** |
+| YOLOv8 + MoonNet, Modified DOTA | 1 + tanh | 49.0 | 30.0 |
+| YOLC + MoonNet, VisDrone | sigmoid | 53.0 | 31.0 |
+| YOLC + MoonNet, VisDrone | 1 + tanh | **55.0** | **32.9** |
+
+> [!NOTE]
+> In the paper, the two YOLC rows of Table 8 print 0.310 / 0.530 and 0.329 / 0.550 under the headings AP<sub>50</sub> / AP. Table 7 lists the same values as AP = 0.310 / 0.329 and AP<sub>50</sub> = 0.530 / 0.550, so the YOLC rows above follow Table 7.
+
+## Reproduction status
+
+| Result | Status |
+|:--|:--|
+| Tables 1–8 | Copied from the paper; not re-run with this repository |
+| Data conversion | Tested on small synthetic data (`tests/test_converters.py`) |
+| Model definitions | All seven backbone files build and run a forward pass (`tests/test_models.py`) |
+| Training, evaluation, visualisation commands | Run end to end on synthetic data on CPU; this checks the commands, not the accuracy |

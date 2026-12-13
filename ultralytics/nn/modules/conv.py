@@ -27,8 +27,8 @@ __all__ = (
     "Index",
     "Conv_SEBlock",
     "Conv_CBAM",
-    "Conv_SEBlock_custom"
-    "Conv_CBAM_custom"
+    "Conv_SEBlock_custom",
+    "Conv_CBAM_custom",
 )
 
 

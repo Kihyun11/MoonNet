@@ -1,0 +1,18 @@
+# Runtime dependencies of the vendored Ultralytics fork in ./ultralytics (8.3.162).
+# Install PyTorch first, matching your CUDA version: https://pytorch.org/get-started/locally/
+# Do NOT `pip install ultralytics`: the scripts in tools/ import the local fork,
+# which contains the MoonNet attention modules (Conv_SEBlock, Conv_CBAM, ...).
+torch>=1.8.0,!=2.4.0
+torchvision>=0.9.0
+numpy>=1.23.0
+matplotlib>=3.3.0
+opencv-python>=4.6.0
+pillow>=7.1.2
+pyyaml>=5.3.1
+requests>=2.23.0
+scipy>=1.4.1
+tqdm>=4.64.0
+psutil
+py-cpuinfo
+pandas>=1.1.4
+ultralytics-thop>=2.0.0
