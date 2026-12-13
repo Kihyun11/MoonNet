@@ -23,15 +23,15 @@ Average object area per class in Modified DOTA, in square pixels.
 
 | Class | Average area |
 |:--|--:|
-| Small vehicle | ≈ 1458 px² (38 × 38) |
-| Large vehicle | ≈ 12407 px² (111 × 111) |
+| Small vehicle | ≈ 580 px² (24 × 24)<sup>‡</sup> |
+| Large vehicle | ≈ 1458 px² (38 × 38)<sup>‡</sup> |
 | Ship | ≈ 1199 px² (35 × 35) |
-| Plane | ≈ 580 px² (24 × 24) |
+| Plane | ≈ 12407 px² (111 × 111)<sup>‡</sup> |
 | Storage tank | ≈ 2591 px² (51 × 51) |
 | **Modified DOTA, all retained objects** | **≈ 2214 px² (47 × 47)** |
 | COCO "small" threshold, for reference | 1024 px² (32 × 32) |
 
-Computed with [`tools/avg_pixel_size.py`](../tools/avg_pixel_size.py); the paper does not state the split.
+Computed with [`tools/avg_pixel_size.py`](../tools/avg_pixel_size.py) on the training split (84,247 objects). ‡ The paper prints the same five values in class-ID order (large vehicle, plane, ship, small vehicle, storage tank) next to the class names in a different order, so its small-vehicle, large-vehicle and plane rows are swapped; the rows above follow the output of the script on the dataset.
 
 ## Input resolution (Table 2)
 
