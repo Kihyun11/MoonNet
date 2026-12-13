@@ -26,6 +26,10 @@ Each design changes only the five strided convolutions of the YOLOv8 backbone (l
 
 SE = `Conv_SEBlock`, CBAM = `Conv_CBAM`. The arrangement of every file matches Fig. 2; `tests/test_models.py` checks this.
 
+### VisDrone (horizontal boxes)
+
+The VisDrone runs of Table 4 detect horizontal boxes. [`visdrone/design1_visdrone.yaml`](visdrone/design1_visdrone.yaml), [`design2_visdrone.yaml`](visdrone/design2_visdrone.yaml) and [`design3_visdrone.yaml`](visdrone/design3_visdrone.yaml) are identical to designs 1–3 except for the last line, which uses a `Detect` head instead of the `OBB` head.
+
 All files contain `nc: 80` and the standard YOLOv8 `n/s/m/l/x` scales. The number of classes is taken from the dataset at training time, and without an explicit scale Ultralytics uses `n` (width factor 0.25), which is the scale used in the paper.
 
 ## Attention layers
@@ -39,12 +43,8 @@ The layers are defined in [`ultralytics/nn/modules/conv.py`](../ultralytics/nn/m
 | `Conv_SEBlock_custom` | SE, identity-safe: `x ⊙ (1 + tanh(z))` | 1 + tanh rows of paper Table 4 |
 | `Conv_CBAM_custom` | CBAM, identity-safe `1 + tanh` gates | 1 + tanh rows of paper Table 4 |
 
-The `_custom` layers initialise their last projection to zero, so each gate equals 1 and the layer behaves like a plain convolution at the start of training. To train a 1 + tanh variant, replace `Conv_SEBlock` and `Conv_CBAM` with `Conv_SEBlock_custom` and `Conv_CBAM_custom` in a copy of the design file.
+The `_custom` layers initialise their last projection to zero, so each gate equals 1 and the layer behaves like a plain convolution at the start of training. To train a 1 + tanh variant, replace `Conv_SEBlock` and `Conv_CBAM` with `Conv_SEBlock_custom` and `Conv_CBAM_custom` in a copy of the design file; this is how the 1 + tanh models of the paper were defined.
 
 ## Results
 
 On Modified DOTA-v2.0, design 3 with sigmoid gates reached the highest AP<sub>50</sub> and AP<sub>50:95</sub>; on VisDrone, design 2 did. The per-design numbers are in [results/README.md](../results/README.md#backbone-designs-table-4).
-
-## Limitations
-
-These files end in an `OBB` head and are meant for the oriented-box DOTA experiments. Training them with `task: detect` (the VisDrone configs) fails, because the detection loss expects a `Detect` head. Detection-head versions are not in the repository yet.

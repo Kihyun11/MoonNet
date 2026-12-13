@@ -11,16 +11,17 @@
 </p>
 
 <p align="center">
-  <a href="https://ieeexplore.ieee.org/document/11630358"><img src="https://img.shields.io/badge/IEEE-ICIP%202026-00629B?style=flat" alt="Paper on IEEE Xplore"></a>
+  <a href="https://doi.org/10.1109/ICIP61757.2026.11630358"><img src="https://img.shields.io/badge/IEEE-ICIP%202026-00629B?style=flat" alt="Paper in the ICIP 2026 proceedings"></a>
   <a href="https://arxiv.org/abs/2509.17078"><img src="https://img.shields.io/badge/arXiv-2509.17078-B31B1B?style=flat" alt="Preprint on arXiv"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-4C8EDA?style=flat" alt="License: AGPL-3.0"></a>
 </p>
 
 MoonNet (Mixture of Orthogonal Neural-modules Network) adds Squeeze-and-Excitation attention to the early and CBAM attention to the late strided convolutions of the YOLOv8 backbone to detect tiny objects in aerial images.
 
 <p align="center">
-  <a href="figures/readme/visdrone_yolc_vs_moonnet.jpg"><img src="figures/readme/visdrone_yolc_vs_moonnet.jpg" width="820" alt="Two copies of a VisDrone street scene with predicted boxes: YOLC on the left, YOLC with the MoonNet attention arrangement on the right, and an enlarged view of the distant, crowded road area below each"></a>
+  <a href="figures/readme/qualitative_fig3.jpg"><img src="figures/readme/qualitative_fig3.jpg" width="900" alt="Grid of predicted boxes on two aerial scenes per dataset: a roundabout and a marina from Modified DOTA for Methods 1 to 4, and two VisDrone street scenes for YOLC and YOLC + MoonNet"></a>
   <br>
-  <em>Predictions of YOLC (left) and YOLC + MoonNet (right) on VisDrone2019-DET val image <code>0000295_02400_d_0000033</code>. Boxes with score ≥ 0.30, colour-coded by class. The bottom row enlarges the outlined region. Ground truth is not shown.</em>
+  <em>Predictions on Modified DOTA (Methods 1–4 of Table 5; Method 4 is MoonNet) and on VisDrone (YOLC and YOLC + MoonNet). Figure 3 of the paper.</em>
 </p>
 
 <p align="center">
@@ -115,6 +116,12 @@ The DOTA converter keeps five classes (small vehicle, large vehicle, ship, plane
 python tools/train.py --cfg cfg/final_config/final_config_method4.yaml data=/data/moonnet/dota-obb/data.yaml model=backbones/design3.yaml
 ```
 
+The VisDrone experiments of Table 4 use the same backbones with a horizontal-box head, in [`backbones/visdrone/`](backbones/visdrone/):
+
+```bash
+python tools/train.py --cfg cfg/attention_backbone/VisDrone2019/design3_visdrone.yaml data=/data/moonnet/visdrone/data.yaml model=backbones/visdrone/design3_visdrone.yaml
+```
+
 The [config guide](cfg/README.md) maps every paper experiment to its config and model file.
 
 ### Evaluation
@@ -136,33 +143,33 @@ The VisDrone results in Table 7 come from the YOLC framework with MoonNet attent
 <summary>Known limitations</summary>
 
 - No trained checkpoints are published yet.
-- The backbone files in `backbones/` define oriented-box (OBB) heads. The VisDrone configs in `cfg/attention_backbone/VisDrone2019/` need detection-head versions of these files, which are not in the repository yet.
-- The paper used Ultralytics 8.3.239; the copy in `ultralytics/` reports version 8.3.162.
+- The paper's models were trained with Ultralytics 8.3.239 (as recorded in the checkpoints); the copy in `ultralytics/` reports version 8.3.162. The model definitions load the paper's checkpoints without changes, but training results may differ slightly between the two versions.
 
 </details>
 
 ## Citation
 
-If you use this code, please cite the paper ([IEEE Xplore](https://ieeexplore.ieee.org/document/11630358) · [arXiv](https://arxiv.org/abs/2509.17078)):
+If you use this code, please cite the paper ([IEEE Xplore](https://doi.org/10.1109/ICIP61757.2026.11630358) · [arXiv](https://arxiv.org/abs/2509.17078)):
 
 ```bibtex
-@misc{kim2026enhanceddetectiontinyobjects,
-      title={Enhanced Detection of Tiny Objects in Aerial Images},
-      author={Kihyun Kim and Michalis Lazarou and Tania Stathaki},
-      year={2026},
-      eprint={2509.17078},
-      archivePrefix={arXiv},
-      primaryClass={cs.CV},
-      url={https://arxiv.org/abs/2509.17078},
+@inproceedings{kim2026enhanced,
+  title     = {Enhanced Detection of Tiny Objects in Aerial Images},
+  author    = {Kim, Kihyun and Lazarou, Michalis and Stathaki, Tania},
+  booktitle = {2026 IEEE International Conference on Image Processing (ICIP)},
+  pages     = {1--6},
+  year      = {2026},
+  doi       = {10.1109/ICIP61757.2026.11630358},
 }
 ```
 
+GitHub's "Cite this repository" button uses the same entry from [CITATION.cff](CITATION.cff).
+
 ## License and Acknowledgements
 
-This repository does not include a license file yet. Until one is added, no license is granted for the MoonNet-specific code.
+This repository is released under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0), the license of the Ultralytics code it builds on:
 
-- `ultralytics/` is a modified copy of [Ultralytics YOLO](https://github.com/ultralytics/ultralytics), which is licensed under AGPL-3.0.
-- `YOLC-MoonNet/` modifies files from [YOLC](https://github.com/dawn-ech/YOLC), which is licensed under Apache-2.0.
+- `ultralytics/` is a modified copy of [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) (AGPL-3.0).
+- `YOLC-MoonNet/` modifies files from [YOLC](https://github.com/dawn-ech/YOLC) and stays under the [Apache License 2.0](YOLC-MoonNet/LICENSE).
 - DOTA and VisDrone are subject to their own terms of use; obtain them from the official sources linked above.
 
 We thank Hyesoon Kim and Seonhwan Kim for funding and support. For questions or problems, please open a [GitHub issue](https://github.com/Kihyun11/MoonNet/issues).

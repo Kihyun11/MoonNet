@@ -8,12 +8,13 @@ This folder adds the MoonNet attention arrangement to the HRNet backbone of [YOL
 
 | Path | Role |
 |:--|:--|
-| [`backbones/hrnet_with_serial_attn.py`](backbones/hrnet_with_serial_attn.py) | `HRNetWithAltAttn` with identity-safe `1 + tanh` gates (imported by default) |
-| [`backbones/hrnet_with_serial_attn_org.py`](backbones/hrnet_with_serial_attn_org.py) | The same backbone with standard sigmoid gates |
-| [`backbones/__init__.py`](backbones/__init__.py) | Registers `HRNetWithAltAttn` with MMDetection |
+| [`backbones/hrnet_with_serial_attn.py`](backbones/hrnet_with_serial_attn.py) | `HRNetWithAltAttn`: MoonNet gates with identity-safe `1 + tanh` gating |
+| [`backbones/hrnet_with_serial_attn_org.py`](backbones/hrnet_with_serial_attn_org.py) | `HRNetWithAltAttn_org`: the same backbone with standard sigmoid gates |
+| [`backbones/__init__.py`](backbones/__init__.py) | Registers both backbones with MMDetection |
 | [`backbones/vit.py`](backbones/vit.py) | ViT backbone; not imported by default |
 | [`configs/yolc.py`](configs/yolc.py) | YOLC baseline config (HRNet-W48) |
-| [`configs/yolc_moonnet.py`](configs/yolc_moonnet.py) | YOLC config with `HRNetWithAltAttn` |
+| [`configs/yolc_moonnet.py`](configs/yolc_moonnet.py) | YOLC + MoonNet, `1 + tanh` gates (`HRNetWithAltAttn`) |
+| [`configs/yolc_moonnet_sigmoid.py`](configs/yolc_moonnet_sigmoid.py) | YOLC + MoonNet, sigmoid gates (`HRNetWithAltAttn_org`) |
 | [`eval_yolc.py`](eval_yolc.py) | Evaluation with crop refinement, also saves images with predicted boxes |
 | `pred_vis_yolc_hrnet/`, `pred_vis_yolc_moonnet/` | Predicted boxes (score ≥ 0.30) on the 548 VisDrone val images, saved by `eval_yolc.py` for the two models |
 
@@ -21,7 +22,7 @@ This folder adds the MoonNet attention arrangement to the HRNet backbone of [YOL
 
 The attention is not placed inside HRNet's convolution blocks. One gate is added to each of the four branch outputs of the final HRNet stage, alternating SE and CBAM (`attn_kind='alternate'`, `attn_start='se'`), so the branches get SE, CBAM, SE, CBAM from the highest to the lowest resolution. The gates do not change tensor shapes, so the YOLC neck and head are unchanged.
 
-Both backbone files register the same class name, `HRNetWithAltAttn`. `backbones/__init__.py` imports the `1 + tanh` version; to use the sigmoid version, change that import to `hrnet_with_serial_attn_org`.
+The two gate types are registered under different names, so the gate is chosen by the config alone: `configs/yolc_moonnet.py` (`1 + tanh`) or `configs/yolc_moonnet_sigmoid.py` (sigmoid).
 
 ## Environment
 
@@ -30,9 +31,10 @@ The paper used one NVIDIA A40 with PyTorch 2.1.0, Python 3.10 and CUDA 11.8.0 on
 ## Setup
 
 1. Clone [YOLC](https://github.com/dawn-ech/YOLC) and install it as described in its README.
-2. Copy `backbones/` into the YOLC root and `configs/yolc_moonnet.py` into `YOLC/configs/`. The `backbones` package must be imported before the model is built so that MMDetection knows `HRNetWithAltAttn`. The files in this folder do not show where the original runs imported it; adding `from backbones import *` next to `from models import *` in `train.py` and `eval_yolc.py` is one way.
-3. Prepare VisDrone with YOLC's `gen_crop.py` (training crops) and its val annotation file.
-4. Download the ImageNet-pretrained HRNet-W48 weights referenced by the config (`hrnetv2_w48-d2186c55.pth`).
+2. Copy the files in `backbones/` into `YOLC/models/backbones/` (replacing its `__init__.py`), the two `yolc_moonnet*.py` configs into `YOLC/configs/` and `eval_yolc.py` into the YOLC root.
+3. In `YOLC/models/__init__.py`, uncomment `from .backbones import *`. `train.py` and `eval_yolc.py` already run `from models import *`, which then registers both backbones with MMDetection.
+4. Prepare VisDrone with YOLC's `gen_crop.py` (training crops) and its val annotation file.
+5. Download the ImageNet-pretrained HRNet-W48 weights referenced by the config (`hrnetv2_w48-d2186c55.pth`).
 
 ## Paths to edit
 
@@ -40,20 +42,20 @@ The configs and `eval_yolc.py` contain absolute paths from the original cloud ma
 
 | File | Settings |
 |:--|:--|
-| `configs/yolc.py`, `configs/yolc_moonnet.py` | `data_root`, every `ann_file` and `img_prefix`, the HRNet `checkpoint`, `work_dir` |
+| `configs/yolc.py`, `configs/yolc_moonnet.py`, `configs/yolc_moonnet_sigmoid.py` | `data_root`, every `ann_file` and `img_prefix`, the HRNet `checkpoint`, `work_dir` |
 | `eval_yolc.py` | `dataset_anno`, `dataset_root`, `config_file1`, `config_file2`, `checkpoint_file` |
 
 ## Training and evaluation
 
 ```bash
-python train.py configs/yolc_moonnet.py
+python train.py configs/yolc_moonnet.py          # 1 + tanh gates
+python train.py configs/yolc_moonnet_sigmoid.py  # sigmoid gates
 python eval_yolc.py
 ```
 
 Training runs for 50 epochs with SGD (`lr` 0.0025). `eval_yolc.py` writes images with boxes to `pred_vis/` and prints the COCO-style bbox metrics.
 
-> [!WARNING]
-> The paper reports YOLC with k = 1. In `eval_yolc.py` the variable `saved_crop` is set to 1, but the call to `inference()` passes `saved_crop = 2`, which keeps up to two crop regions. Check which value was used for Table 7 before reproducing it.
+`saved_crop` in `eval_yolc.py` is the number k of dense regions that are cropped and re-detected. It is set to 1, the value used in the paper (YOLC, k = 1).
 
 ## Checkpoints
 
@@ -61,4 +63,4 @@ The trained YOLC and YOLC + MoonNet weights are not published yet.
 
 ## License
 
-The files in this folder are modified from YOLC, which is released under the Apache-2.0 license.
+The files in this folder are modified from or added to [YOLC](https://github.com/dawn-ech/YOLC) and are distributed under the Apache License 2.0; see [LICENSE](LICENSE). The modifications are the MoonNet backbones in `backbones/`, the `yolc_moonnet*.py` configs and the visualisation and crop-count changes in `eval_yolc.py`.

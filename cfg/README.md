@@ -37,10 +37,13 @@ Shared settings, unless noted: AdamW, `lr0` 0.01, batch 4, `device: 0`. Configs 
 | Config | Dataset | Task | `model` |
 |:--|:--|:--|:--|
 | [`attention_backbone/modified_DOTA/design1.yaml`](attention_backbone/modified_DOTA/design1.yaml) … [`design6.yaml`](attention_backbone/modified_DOTA/design6.yaml) | Modified DOTA | obb | `backbones/design1.yaml` … `design6.yaml` |
-| [`attention_backbone/VisDrone2019/design1_visdrone.yaml`](attention_backbone/VisDrone2019/design1_visdrone.yaml) … [`design3_visdrone.yaml`](attention_backbone/VisDrone2019/design3_visdrone.yaml) | VisDrone2019 | detect | detection-head version of design 1–3 (see note) |
+| [`attention_backbone/VisDrone2019/design1_visdrone.yaml`](attention_backbone/VisDrone2019/design1_visdrone.yaml) … [`design3_visdrone.yaml`](attention_backbone/VisDrone2019/design3_visdrone.yaml) | VisDrone2019 | detect | [`backbones/visdrone/design1_visdrone.yaml`](../backbones/visdrone/) … `design3_visdrone.yaml` |
 
-> [!WARNING]
-> The VisDrone configs use `task: detect`, but the files in `backbones/` end in an oriented-box (`OBB`) head, and training them as `detect` stops with a shape error. Detection-head versions of the designs are not in the repository yet.
+The VisDrone runs use horizontal boxes (`task: detect`), so their model files are the same designs with a `Detect` head instead of the `OBB` head:
+
+```bash
+python tools/train.py --cfg cfg/attention_backbone/VisDrone2019/design3_visdrone.yaml data=/data/moonnet/visdrone/data.yaml model=backbones/visdrone/design3_visdrone.yaml
+```
 
 The "Default" row of Table 4 corresponds to [`backbones/yolov8-obb.yaml`](../backbones/yolov8-obb.yaml); there is no separate config for it. To train it, use any of the DOTA design configs with `model=backbones/yolov8-obb.yaml`.
 
@@ -58,6 +61,10 @@ The "Default" row of Table 4 corresponds to [`backbones/yolov8-obb.yaml`](../bac
 ## Early stopping
 
 The 50-epoch screening configs set `patience: 25`, so training stops early if the validation fitness has not improved for 25 epochs. The four final configs set `patience: 0`, which disables early stopping.
+
+## Check against the original runs
+
+Every config was compared with the `args.yaml` that Ultralytics saved for the corresponding run of the paper, and every setting except `data`, `model`, `project`, `name` and `device` is identical. The only difference is the `pretrained` flag in `img_res/640x640.yaml`, `data_aug/data_aug_ver1_default.yaml` and `attention_backbone/modified_DOTA/design1.yaml`, which has no effect there: the first two load `yolov8n-obb.pt` either way, and a model built from a YAML file is never initialised from pretrained weights by this flag. The model files in `backbones/` and `backbones/visdrone/` load the weights of the paper's checkpoints without any missing or unexpected parameters.
 
 ## Settings not recorded in the configs
 

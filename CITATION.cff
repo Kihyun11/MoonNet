@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "MoonNet: Enhanced Detection of Tiny Objects in Aerial Images"
+type: software
+license: AGPL-3.0
+repository-code: "https://github.com/Kihyun11/MoonNet"
+authors:
+  - family-names: Kim
+    given-names: Kihyun
+    affiliation: Imperial College London
+  - family-names: Lazarou
+    given-names: Michalis
+    affiliation: University of Surrey
+  - family-names: Stathaki
+    given-names: Tania
+    affiliation: Imperial College London
+preferred-citation:
+  type: conference-paper
+  title: "Enhanced Detection of Tiny Objects in Aerial Images"
+  authors:
+    - family-names: Kim
+      given-names: Kihyun
+    - family-names: Lazarou
+      given-names: Michalis
+    - family-names: Stathaki
+      given-names: Tania
+  collection-title: "2026 IEEE International Conference on Image Processing (ICIP)"
+  conference:
+    name: "2026 IEEE International Conference on Image Processing (ICIP)"
+    city: Tampere
+    country: FI
+    date-start: 2026-09-13
+    date-end: 2026-09-17
+  publisher:
+    name: IEEE
+  start: 1
+  end: 6
+  year: 2026
+  doi: 10.1109/ICIP61757.2026.11630358
+  identifiers:
+    - type: other
+      value: "arXiv:2509.17078"
+      description: arXiv preprint
+  url: "https://doi.org/10.1109/ICIP61757.2026.11630358"

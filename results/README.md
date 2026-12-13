@@ -119,6 +119,12 @@ VisDrone2019-DET · val · horizontal boxes. Rows other than "Ours" are taken fr
 | YOLC (k = 1), ours | HRNet + MoonNet, sigmoid | 31.0 | 53.0 | 31.1 |
 | YOLC (k = 1), ours | HRNet + MoonNet, 1 + tanh | **32.9** | **55.0** | **33.6** |
 
+<p align="center">
+  <a href="../figures/readme/visdrone_yolc_vs_moonnet.jpg"><img src="../figures/readme/visdrone_yolc_vs_moonnet.jpg" width="820" alt="Two copies of a VisDrone street scene with predicted boxes: YOLC on the left, YOLC with the MoonNet attention arrangement on the right, and an enlarged view of the distant, crowded road area below each"></a>
+  <br>
+  <em>Predictions of YOLC (left) and YOLC + MoonNet (right) on VisDrone2019-DET val image <code>0000295_02400_d_0000033</code>, taken from <code>YOLC-MoonNet/pred_vis_*</code>. Boxes with score ≥ 0.30, colour-coded by class. The bottom row enlarges the outlined region. Ground truth is not shown.</em>
+</p>
+
 ## Gating function (Table 8)
 
 | Framework | Gate | AP<sub>50</sub> (%) | AP<sub>50:95</sub> (%) |
@@ -137,5 +143,6 @@ VisDrone2019-DET · val · horizontal boxes. Rows other than "Ours" are taken fr
 |:--|:--|
 | Tables 1–8 | Copied from the paper; not re-run with this repository |
 | Data conversion | Tested on small synthetic data (`tests/test_converters.py`) |
-| Model definitions | All seven backbone files build and run a forward pass (`tests/test_models.py`) |
+| Model definitions | All backbone files build and run a forward pass (`tests/test_models.py`), and load the weights of the paper's checkpoints without missing or unexpected parameters |
+| Training configs | Match the settings saved with the paper's runs (see the [config guide](../cfg/README.md#check-against-the-original-runs)) |
 | Training, evaluation, visualisation commands | Run end to end on synthetic data on CPU; this checks the commands, not the accuracy |
