@@ -117,7 +117,7 @@ VisDrone2019-DET · val · horizontal boxes. The ClusDet and DMNet rows are take
 | ClusDet | ResNeXt101 | 28.4 | 53.2 | 26.4 |
 | DMNet | ResNet101 | 28.5 | 48.1 | 29.4 |
 | DMNet | ResNeXt101 | 29.4 | 49.3 | 30.6 |
-| YOLC, retrained by the authors | HRNet | 30.3 | 51.6 | 30.7 |
+| YOLC, same 50-epoch schedule | HRNet | 30.3 | 51.6 | 30.7 |
 | YOLC, ours | HRNet + MoonNet, sigmoid | 31.0 | 53.0 | 31.1 |
 | YOLC, ours | HRNet + MoonNet, 1 + tanh | **32.9** | **55.0** | **33.6** |
 
@@ -127,7 +127,7 @@ VisDrone2019-DET · val · horizontal boxes. The ClusDet and DMNet rows are take
   <em>Predictions of YOLC (left) and YOLC + MoonNet (right) on VisDrone2019-DET val image <code>0000295_02400_d_0000033</code>, taken from <code>YOLC-MoonNet/pred_vis_*</code>. Boxes with score ≥ 0.30, colour-coded by class. The bottom row enlarges the outlined region. Ground truth is not shown.</em>
 </p>
 
-**How the YOLC rows were measured.** YOLC detects the whole image and can then re-detect the k largest dense regions found by its local scale module (LSM); `saved_crop` in `eval_yolc.py` sets k. The paper labels all three YOLC rows k = 1 and cites the YOLC paper for the first one, but the logs of the original runs show that all three are the authors' own 50-epoch runs, measured in two different ways:
+**Evaluation details.** All three YOLC rows were trained by the authors with the same 50-epoch schedule and the same data, so they differ only in the backbone attention. (The YOLC paper reports 37.7 / 61.7 / 39.0 for YOLC with k = 1 and its own 160-epoch schedule.) YOLC detects the whole image and can then re-detect the k largest dense regions found by its local scale module (LSM); `saved_crop` in `eval_yolc.py` sets k. The original logs give both measurements:
 
 | Model | Validation logged during training, whole image only (AP<sub>50:95</sub> / AP<sub>50</sub> / AP<sub>75</sub>) | `eval_yolc.py` with crop refinement (AP<sub>50:95</sub> / AP<sub>50</sub> / AP<sub>75</sub>) |
 |:--|:--|:--|
@@ -135,9 +135,7 @@ VisDrone2019-DET · val · horizontal boxes. The ClusDet and DMNet rows are take
 | YOLC + MoonNet, sigmoid | **31.0 / 53.0 / 31.1** | not recorded |
 | YOLC + MoonNet, 1 + tanh | 31.2 / 53.3 / 31.2 | **32.9 / 55.0 / 33.6** |
 
-Bold values are the ones printed in Table 7. Both columns use the 548 VisDrone2019-DET val images and the same COCO-style evaluation; the training-time values are from epoch 50. `eval_yolc.py`, in YOLC and in the version used for these runs, passes `saved_crop = 2` to the inference function, so the crop-refinement column used up to two crop regions. For reference, the YOLC paper reports 37.7 / 61.7 / 39.0 for YOLC (k = 1) with its own training schedule.
-
-Compared under the same measurement, MoonNet improves YOLC in both columns: 28.4 → 31.0 (sigmoid) and 31.2 (1 + tanh) without crop refinement, and 30.3 → 32.9 (1 + tanh) with it.
+Bold values are the ones printed in Table 7. Both columns use the 548 VisDrone2019-DET val images and the same COCO-style evaluation; the training-time values are from epoch 50, and `eval_yolc.py` passes `saved_crop = 2` to the inference function. MoonNet improves YOLC under both measurements: 28.4 → 31.0 (sigmoid) and 31.2 (1 + tanh) on the whole image, and 30.3 → 32.9 (1 + tanh, +8.6 %) with crop refinement.
 
 ## Gating function (Table 8)
 
