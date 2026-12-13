@@ -2,7 +2,7 @@
 
 # Results
 
-This page collects the result tables of the paper (arXiv:2509.17078v3, accepted at IEEE ICIP 2026). AP, recall and precision are converted from the fractions printed in the paper to percent; the only other change is the Method 1 correction marked † below. None of these numbers has been re-measured with the code in this repository yet, and no checkpoints are published.
+This page collects the result tables of the paper (arXiv:2509.17078v3, accepted at IEEE ICIP 2026). AP, recall and precision are converted from the fractions printed in the paper to percent; the only other change is the Method 1 correction marked † below. None of these numbers has been re-measured with the code in this repository yet. The final models are on the Hugging Face Hub: [MoonNet-DOTA-OBB](https://huggingface.co/Kihyun11/MoonNet-DOTA-OBB) and [YOLC-MoonNet-VisDrone](https://huggingface.co/Kihyun11/YOLC-MoonNet-VisDrone).
 
 ## Evaluation protocol
 

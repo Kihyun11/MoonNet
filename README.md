@@ -13,6 +13,7 @@
 <p align="center">
   <a href="https://doi.org/10.1109/ICIP61757.2026.11630358"><img src="https://img.shields.io/badge/IEEE-ICIP%202026-00629B?style=flat" alt="Paper in the ICIP 2026 proceedings"></a>
   <a href="https://arxiv.org/abs/2509.17078"><img src="https://img.shields.io/badge/arXiv-2509.17078-B31B1B?style=flat" alt="Preprint on arXiv"></a>
+  <a href="https://huggingface.co/Kihyun11/MoonNet-DOTA-OBB"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Models-FFD21E?style=flat" alt="Models on Hugging Face"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0-4C8EDA?style=flat" alt="License: AGPL-3.0"></a>
 </p>
 
@@ -30,8 +31,14 @@ MoonNet (Mixture of Orthogonal Neural-modules Network) adds Squeeze-and-Excitati
 
 ## Quick Start
 
-> [!NOTE]
-> Trained checkpoints have not been released yet. Until then you can install the code, build the models, prepare the datasets and train from scratch. Commands that need a checkpoint are marked below.
+### Pretrained models
+
+| Model | Dataset | Input | AP<sub>50</sub> (%) | AP<sub>50:95</sub> (%) | Weights |
+|:--|:--|--:|--:|--:|:--|
+| MoonNet (YOLOv8n-obb, Method 4) | Modified DOTA-v2.0 | 928 | 66.7 | 48.6 | [Kihyun11/MoonNet-DOTA-OBB](https://huggingface.co/Kihyun11/MoonNet-DOTA-OBB) |
+| YOLC + MoonNet (1 + tanh) | VisDrone2019-DET | – | 55.0 | 32.9 | [Kihyun11/YOLC-MoonNet-VisDrone](https://huggingface.co/Kihyun11/YOLC-MoonNet-VisDrone) |
+
+Both are validation-split results from the paper; the model cards describe how they were measured.
 
 **1. Install.** The repository ships a modified copy of [Ultralytics](https://github.com/ultralytics/ultralytics) 8.3.162 in `ultralytics/` that contains the MoonNet attention layers. Do not `pip install ultralytics`; run every command from the repository root so that the local copy is imported.
 
@@ -52,10 +59,21 @@ On Windows, activate the environment with `.venv\Scripts\Activate.ps1`. Pick the
 python -c "from ultralytics import YOLO; YOLO('backbones/design3.yaml', task='obb').info()"
 ```
 
-**3. Run a checkpoint on one image** *(needs trained weights)*. The image with predicted boxes is written to `vis_yolov8/method/`.
+**3. Run the pretrained model.** `MoonNet.from_pretrained` downloads the weights from the Hugging Face Hub.
+
+```python
+from ultralytics import MoonNet
+
+model = MoonNet.from_pretrained("Kihyun11/MoonNet-DOTA-OBB")
+results = model.predict("path/to/image.png", imgsz=928)
+results[0].save("prediction.png")
+```
+
+The original Ultralytics checkpoint is also in the model repository. `tools/vis_YOLOv8.py` draws its predictions into `vis_yolov8/method/`:
 
 ```bash
-python tools/vis_YOLOv8.py --weights path/to/best.pt --source path/to/image.png
+hf download Kihyun11/MoonNet-DOTA-OBB best.pt --local-dir weights/moonnet
+python tools/vis_YOLOv8.py --weights weights/moonnet/best.pt --source path/to/image.png
 ```
 
 ## Results
@@ -126,7 +144,7 @@ The [config guide](cfg/README.md) maps every paper experiment to its config and 
 
 ### Evaluation
 
-*Needs trained weights.* Pass the input size used for training (928 for Methods 2–4; the default is 640).
+Pass the input size used for training (928 for Methods 2–4; the default is 640). The released MoonNet checkpoint can be evaluated with `--weights weights/moonnet/best.pt` after the download above; see its [model card](https://huggingface.co/Kihyun11/MoonNet-DOTA-OBB#results) for the values this gives.
 
 ```bash
 python tools/eval.py --weights runs/train/final_config/final_config_method4/weights/best.pt --data /data/moonnet/dota-obb/data.yaml --split val --imgsz 928
@@ -142,7 +160,7 @@ The VisDrone results in Table 7 come from the YOLC framework with MoonNet attent
 <details>
 <summary>Known limitations</summary>
 
-- No trained checkpoints are published yet.
+- Only the final models are published (Method 4 and YOLC + MoonNet with 1 + tanh gates); the other checkpoints of the paper are not.
 - The paper's models were trained with Ultralytics 8.3.239 (as recorded in the checkpoints); the copy in `ultralytics/` reports version 8.3.162. The model definitions load the paper's checkpoints without changes, but training results may differ slightly between the two versions.
 
 </details>

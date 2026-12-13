@@ -59,7 +59,7 @@ Training runs for 50 epochs with SGD (`lr` 0.0025). `eval_yolc.py` writes images
 
 ## Checkpoints
 
-The trained YOLC and YOLC + MoonNet weights are not published yet.
+The YOLC + MoonNet model with 1 + tanh gates (32.9 AP<sub>50:95</sub> on VisDrone2019-DET val) is on the Hugging Face Hub: [Kihyun11/YOLC-MoonNet-VisDrone](https://huggingface.co/Kihyun11/YOLC-MoonNet-VisDrone). It contains the checkpoint (optimizer state removed), the config and the backbone file. The YOLC baseline and the sigmoid-gate model are not published.
 
 ## License
 
