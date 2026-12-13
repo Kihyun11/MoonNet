@@ -42,6 +42,28 @@ def test_backbone_builds_and_matches_fig2(name):
     assert out is not None
 
 
+@pytest.mark.parametrize("i", [1, 2, 3])
+def test_visdrone_detect_variant_matches_obb_backbone(i):
+    """The VisDrone files differ from the DOTA files only in the head: Detect instead of OBB."""
+    import yaml
+    from ultralytics.nn.modules import Detect
+    from ultralytics.nn.modules.head import OBB
+    from ultralytics.nn.tasks import DetectionModel
+
+    obb_cfg = yaml.safe_load((REPO_ROOT / "backbones" / f"design{i}.yaml").read_text(encoding="utf-8"))
+    det_path = REPO_ROOT / "backbones" / "visdrone" / f"design{i}_visdrone.yaml"
+    det_cfg = yaml.safe_load(det_path.read_text(encoding="utf-8"))
+    assert det_cfg["backbone"] == obb_cfg["backbone"]
+    assert det_cfg["head"][:-1] == obb_cfg["head"][:-1]
+    assert det_cfg["head"][-1] == [[15, 18, 21], 1, "Detect", ["nc"]]
+
+    model = DetectionModel(str(det_path), nc=10, verbose=False)
+    assert type(model.model[-1]) is Detect and not isinstance(model.model[-1], OBB)
+    model.eval()
+    with torch.no_grad():
+        assert model(torch.zeros(1, 3, 64, 64)) is not None
+
+
 @pytest.mark.parametrize("cls_name", ["Conv_SEBlock_custom", "Conv_CBAM_custom"])
 def test_tanh_gates_are_identity_at_init(cls_name):
     from ultralytics.nn import modules

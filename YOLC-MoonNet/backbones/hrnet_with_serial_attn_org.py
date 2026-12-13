@@ -108,7 +108,7 @@ def _alternating_kinds(n: int, start: str = 'se') -> List[str]:
 
 
 @BACKBONES.register_module()
-class HRNetWithAltAttn(HRNet):
+class HRNetWithAltAttn_org(HRNet):
     """
     HRNet with optional per-branch attention applied to the final-stage outputs.
 
