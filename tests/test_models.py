@@ -73,3 +73,22 @@ def test_tanh_gates_are_identity_at_init(cls_name):
     with torch.no_grad():
         stem = m.act(m.bn(m.conv(x)))
         assert torch.allclose(m(x), stem)  # 1 + tanh(0) == 1
+
+
+def test_moonnet_hub_round_trip(tmp_path):
+    """MoonNet.save_pretrained / from_pretrained restore the architecture, class names and weights."""
+    pytest.importorskip("huggingface_hub")
+    pytest.importorskip("safetensors")
+    from ultralytics import MoonNet
+
+    names = ["large_vehicle", "plane", "ship", "small_vehicle", "storage_tank"]
+    model = MoonNet(names=names)
+    layout = [SHORT[type(model.model.model[i]).__name__] for i in (0, 1, 3, 5, 7)]
+    assert layout == FIG2_LAYOUT["design3.yaml"]
+    model.save_pretrained(tmp_path)
+
+    loaded = MoonNet.from_pretrained(str(tmp_path))
+    assert loaded.task == "obb"
+    assert loaded.names == dict(enumerate(names))
+    a, b = model.model.state_dict(), loaded.model.state_dict()
+    assert a.keys() == b.keys() and all(torch.equal(a[k], b[k]) for k in a)
