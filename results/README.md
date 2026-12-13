@@ -109,7 +109,7 @@ Cost of the same four models (Table 6). Times are in milliseconds per image as r
 
 ## Comparison on VisDrone (Table 7)
 
-VisDrone2019-DET · val · horizontal boxes. Rows other than "Ours" are taken from the cited publications.
+VisDrone2019-DET · val · horizontal boxes. The ClusDet and DMNet rows are taken from their publications; the YOLC rows are the authors' own runs (see below).
 
 | Method | Backbone | AP<sub>50:95</sub> (%) | AP<sub>50</sub> (%) | AP<sub>75</sub> (%) |
 |:--|:--|--:|--:|--:|
@@ -117,7 +117,7 @@ VisDrone2019-DET · val · horizontal boxes. Rows other than "Ours" are taken fr
 | ClusDet | ResNeXt101 | 28.4 | 53.2 | 26.4 |
 | DMNet | ResNet101 | 28.5 | 48.1 | 29.4 |
 | DMNet | ResNeXt101 | 29.4 | 49.3 | 30.6 |
-| YOLC | HRNet | 30.3 | 51.6 | 30.7 |
+| YOLC, retrained by the authors | HRNet | 30.3 | 51.6 | 30.7 |
 | YOLC, ours | HRNet + MoonNet, sigmoid | 31.0 | 53.0 | 31.1 |
 | YOLC, ours | HRNet + MoonNet, 1 + tanh | **32.9** | **55.0** | **33.6** |
 
@@ -127,13 +127,17 @@ VisDrone2019-DET · val · horizontal boxes. Rows other than "Ours" are taken fr
   <em>Predictions of YOLC (left) and YOLC + MoonNet (right) on VisDrone2019-DET val image <code>0000295_02400_d_0000033</code>, taken from <code>YOLC-MoonNet/pred_vis_*</code>. Boxes with score ≥ 0.30, colour-coded by class. The bottom row enlarges the outlined region. Ground truth is not shown.</em>
 </p>
 
-**Evaluation settings of the YOLC rows.** YOLC detects the whole image and then re-detects the k largest dense regions found by its local scale module (LSM); `saved_crop` in `eval_yolc.py` sets k. The paper labels all YOLC rows k = 1, but the records of the original runs show:
+**How the YOLC rows were measured.** YOLC detects the whole image and can then re-detect the k largest dense regions found by its local scale module (LSM); `saved_crop` in `eval_yolc.py` sets k. The paper labels all three YOLC rows k = 1 and cites the YOLC paper for the first one, but the logs of the original runs show that all three are the authors' own 50-epoch runs, measured in two different ways:
 
-- The sigmoid row (31.0 / 53.0 / 31.1) equals the validation score that MMDetection logged after epoch 50 of training. That validation runs the detector on the whole image only, without the crop refinement step.
-- `eval_yolc.py`, both in YOLC and in the version used here, passed `saved_crop = 2` to the inference function, so evaluations with that script kept up to two crop regions.
-- The evaluation log of the 1 + tanh row was not kept.
+| Model | Validation logged during training, whole image only (AP<sub>50:95</sub> / AP<sub>50</sub> / AP<sub>75</sub>) | `eval_yolc.py` with crop refinement (AP<sub>50:95</sub> / AP<sub>50</sub> / AP<sub>75</sub>) |
+|:--|:--|:--|
+| YOLC (HRNet) | 28.4 / 49.4 / 28.2 | **30.3 / 51.6 / 30.7** |
+| YOLC + MoonNet, sigmoid | **31.0 / 53.0 / 31.1** | not recorded |
+| YOLC + MoonNet, 1 + tanh | 31.2 / 53.3 / 31.2 | **32.9 / 55.0 / 33.6** |
 
-The YOLC baseline row is quoted from the YOLC paper.
+Bold values are the ones printed in Table 7. Both columns use the 548 VisDrone2019-DET val images and the same COCO-style evaluation; the training-time values are from epoch 50. `eval_yolc.py`, in YOLC and in the version used for these runs, passes `saved_crop = 2` to the inference function, so the crop-refinement column used up to two crop regions. For reference, the YOLC paper reports 37.7 / 61.7 / 39.0 for YOLC (k = 1) with its own training schedule.
+
+Compared under the same measurement, MoonNet improves YOLC in both columns: 28.4 → 31.0 (sigmoid) and 31.2 (1 + tanh) without crop refinement, and 30.3 → 32.9 (1 + tanh) with it.
 
 ## Gating function (Table 8)
 
@@ -146,6 +150,8 @@ The YOLC baseline row is quoted from the YOLC paper.
 
 > [!NOTE]
 > In the paper, the two YOLC rows of Table 8 print 0.310 / 0.530 and 0.329 / 0.550 under the headings AP<sub>50</sub> / AP. Table 7 lists the same values as AP = 0.310 / 0.329 and AP<sub>50</sub> = 0.530 / 0.550, so the YOLC rows above follow Table 7.
+>
+> The two YOLC rows were also measured differently (see [Table 7](#comparison-on-visdrone-table-7)). Measured the same way, during training on the whole image, the gates give 31.0 / 53.0 (sigmoid) and 31.2 / 53.3 (1 + tanh) for AP<sub>50:95</sub> / AP<sub>50</sub>.
 
 ## Reproduction status
 

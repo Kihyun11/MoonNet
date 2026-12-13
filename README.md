@@ -79,7 +79,7 @@ All numbers below are copied from the paper ([arXiv v3](https://arxiv.org/abs/25
 | YOLC + MoonNet | sigmoid | 31.0 | 53.0 | 31.1 |
 | YOLC + MoonNet | 1 + tanh | **32.9** | **55.0** | **33.6** |
 
-† Taken from the training log of the original run; the paper prints recall 39.0 and precision 68.5 for Method 1. \* As reported in the YOLC paper. Both datasets are evaluated on their validation split: the modified DOTA classes cannot be scored by the official server, and the VisDrone server was unavailable. The evaluation settings of the YOLC rows and the comparison with ClusDet and DMNet are in [results/README.md](results/README.md#comparison-on-visdrone-table-7).
+† Taken from the training log of the original run; the paper prints recall 39.0 and precision 68.5 for Method 1. \* YOLC retrained by the authors with the same settings. The sigmoid row was measured without YOLC's crop refinement and the other two with it; a like-for-like comparison is in the results page. Both datasets are evaluated on their validation split: the modified DOTA classes cannot be scored by the official server, and the VisDrone server was unavailable. How the YOLC rows were measured and the comparison with ClusDet and DMNet are in [results/README.md](results/README.md#comparison-on-visdrone-table-7).
 
 ## Method
 

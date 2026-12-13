@@ -55,7 +55,7 @@ python eval_yolc.py
 
 Training runs for 50 epochs with SGD (`lr` 0.0025). `eval_yolc.py` writes images with boxes to `pred_vis/` and prints the COCO-style bbox metrics.
 
-`saved_crop` in `eval_yolc.py` is the number k of dense regions that are cropped and re-detected (0 disables the refinement). It is set to 2, the YOLC default that the original script passed to `inference()`. The paper labels its YOLC rows k = 1; see the [results page](../results/README.md#comparison-on-visdrone-table-7) for what the records of the original runs show.
+`saved_crop` in `eval_yolc.py` is the number k of dense regions that are cropped and re-detected (0 disables the refinement). It is set to 2, the YOLC default that the original script passed to `inference()`. The paper labels its YOLC rows k = 1; see the [results page](../results/README.md#comparison-on-visdrone-table-7) for how each row was actually measured.
 
 ## Checkpoints
 
